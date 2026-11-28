@@ -1,0 +1,48 @@
+// A check of renames in the workbench. Run it from the editor repo at startup with
+//   -Dikala.test.script=<this file> -Dikala.test.scriptArgs=<a scratch folder>
+//   -Dikala.test.exitAfterScript=true -Dikala.home=<another scratch folder>
+// where the scratch folder holds
+//   plugins/Check/data/materials/rock.kvt         {}
+//   plugins/Check/data/blocks/pebble.kvt          {material:"rock"}
+//   plugins/Check/data/looks/block/pebble.kvt     {model:"lotomation:block/cube_all",
+//                                                  texture:"lotomation:block/stone"}
+// The scratch Home keeps its roots out of yours. It indexes Lotomation's content and the scratch
+// folder, asks to rename the material, logs the plan, saves the dialog as rename.png and renames
+// it; the block then names the new material. It asks to move the block into another kind's
+// folder and logs the refusal, then moves it to a subfolder of blocks, which takes its look along.
+// Last it logs what the validation log finds in the scratch folder: nothing. Each step is logged
+// as "Script: ...".
+Object t = ui.test();
+converter.openWorkbench(".");
+await(t.frames(30));
+await(t.click("*//reset-layout"));
+await(t.frames(10));
+converter.index("add ../Lotomation/plugins/Lotomation/data");
+converter.index("add", args, "plugins/Check/data");
+converter.index("scan");
+await(t.frames(30));
+
+converter.rename("start", args, "plugins/Check/data/materials/rock.kvt");
+await(t.frames(5));
+converter.rename("name materials/stony/rock2.kvt");
+await(t.frames(5));
+converter.rename("log material");
+await(t.frames(30));
+await(t.saveWindow(args, "rename.png"));
+converter.rename("confirm");
+converter.index("scan");
+await(t.frames(10));
+converter.index("uses", args, "plugins/Check/data/blocks/pebble.kvt");
+
+converter.rename("start", args, "plugins/Check/data/blocks/pebble.kvt");
+converter.rename("name materials/pebble.kvt");
+converter.rename("log wrong kind");
+converter.rename("name blocks/small/pebble.kvt");
+converter.rename("log block");
+converter.rename("confirm");
+await(t.frames(5));
+converter.index("scan");
+await(t.frames(120));
+converter.validation("filter true true");
+converter.validation("log after");
+converter.log("Rename checked");
