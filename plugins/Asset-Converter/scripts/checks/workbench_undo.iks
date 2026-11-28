@@ -1,0 +1,91 @@
+// A check of the workbench's one undo stack and Save All. Run it from the editor repo at startup
+// with
+//   -Dikala.test.script=<this file> -Dikala.test.scriptArgs=<a scratch folder>
+//   -Dikala.test.exitAfterScript=true -Dikala.home=<another scratch folder>
+// where the scratch folder holds
+//   plugins/Check/data/looks/block/stone.kvt with
+//     {model:"lotomation:block/cube_all", texture:"lotomation:block/stone", material:"check:block/stone"}
+//   plugins/Check/data/render_materials/block/stone.ika, a copy of Lotomation's
+//   art/render_materials/a.material.yml    roughness: 0.4
+// The scratch Home keeps its roots out of yours. It saves the stone starter graph there, then
+// makes three edits in three editors: a node added to the graph, the material's roughness set in
+// Details, and the look's texture changed. It undoes them in the order they were made, the first
+// with Ctrl+Z, checking the files are unsaved no longer, redoes them, the first with Ctrl+Y, saves
+// the window as undo.png, asks to go back, stays, saves all and logs the files, then undoes the
+// look again and discards it. Each step is logged as "Script: ...".
+Object t = ui.test();
+converter.openWorkbench(".");
+await(t.frames(30));
+await(t.click("*//reset-layout"));
+await(t.frames(10));
+converter.index("add ../Lotomation/plugins/Lotomation/data");
+converter.index("add ../Lotomation/art");
+converter.index("add", args, "plugins/Check/data");
+converter.index("add", args, "art");
+converter.index("scan");
+await(t.frames(5));
+converter.details("show");
+
+converter.graph("starter stone");
+converter.graphSave(args, "undo_check.texgraph.yml");
+converter.graphOpen(args, "undo_check.texgraph.yml");
+await(t.frames(10));
+converter.edits("log opened");
+converter.graph("add input/constant 0 600");
+await(t.frames(5));
+
+converter.browser("search a.material");
+await(t.frames(10));
+converter.browser("select a.material.yml");
+await(t.frames(5));
+converter.details("set roughness 0.9");
+await(t.frames(5));
+
+converter.openWorkbench(args, "plugins/Check/data/looks/block/stone.kvt");
+await(t.frames(90));
+converter.slot("pick", "Look texture", "dirt");
+await(t.frames(60));
+converter.look("log edited");
+converter.edits("log three edits");
+
+await(t.key("ctrl+z"));
+await(t.frames(60));
+converter.look("log undone");
+converter.edits("log after the look");
+converter.edits("undo");
+await(t.frames(5));
+converter.details("log undone");
+converter.edits("undo");
+await(t.frames(5));
+converter.edits("log all undone");
+converter.edits("undo");
+
+await(t.key("ctrl+y"));
+await(t.frames(5));
+converter.edits("redo");
+converter.edits("redo");
+await(t.frames(60));
+converter.look("log redone");
+converter.details("log redone");
+converter.edits("log redone");
+await(t.saveWindow(args, "undo.png"));
+
+converter.edits("back");
+await(t.frames(5));
+converter.edits("log back");
+await(t.saveWindow(args, "undo_back.png"));
+converter.edits("stay");
+converter.edits("saveAll");
+await(t.frames(5));
+converter.edits("log saved");
+converter.logFile(args, "art/render_materials/a.material.yml");
+converter.logFile(args, "plugins/Check/data/looks/block/stone.kvt");
+
+converter.edits("undo");
+await(t.frames(60));
+converter.edits("log look undone after saving");
+converter.edits("discard");
+await(t.frames(60));
+converter.look("log discarded");
+converter.edits("log discarded");
+converter.log("Undo checked");
