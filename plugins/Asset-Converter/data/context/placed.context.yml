@@ -1,0 +1,7 @@
+# The model opened last standing on a 3 m floor tile of blocks, to judge it where it is placed.
+name: Placed model
+order: 5
+model: true
+blocks:
+  - fill: [[-1, -1, -1], [1, -1, 1]]
+    block: lotomation:grass

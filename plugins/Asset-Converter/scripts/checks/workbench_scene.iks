@@ -4,7 +4,8 @@
 // It opens the sphere, captures it, turns the camera and captures it again, captures it under
 // each lighting preset and in each view mode, supersampled, and with its overlays, opens the cube
 // and captures that, then opens the particle stage and
-// captures it twice, a second apart. Each step is logged as "Script: ...".
+// captures it twice, a second apart. Then it places the grass tuft model in Placed model, and
+// puts the grass graph's maps on its model, capturing its Height mode and the lit view. Each step is logged as "Script: ...".
 Object t = ui.test();
 converter.openWorkbench("preview:sphere");
 await(t.frames(60));
@@ -104,5 +105,26 @@ await(t.frames(90));
 converter.captureScene(args, "particles.png");
 await(t.frames(60));
 converter.captureScene(args, "particles-later.png");
+await(t.frames(40));
+converter.openWorkbench("../Lotomation/plugins/Lotomation/data/models/block/grass_tuft.ika");
+await(t.frames(30));
+converter.containerInThreeD("mesh");
+await(t.frames(60));
+converter.pickScene("Placed model");
+await(t.frames(90));
+converter.captureScene(args, "placed-model.png");
+await(t.frames(40));
+converter.graphOpen("../Lotomation/art/textures/block", "grass.texgraph.yml");
+await(t.frames(10));
+converter.graph("display bottom_top1");
+converter.graph("shape on");
+await(t.frames(90));
+converter.showScene("Height");
+await(t.frames(30));
+converter.captureScene(args, "graph-height.png");
+await(t.frames(40));
+converter.showScene("Lit");
+await(t.frames(30));
+converter.captureScene(args, "graph-lit.png");
 await(t.frames(40));
 converter.log("Scene checked");
