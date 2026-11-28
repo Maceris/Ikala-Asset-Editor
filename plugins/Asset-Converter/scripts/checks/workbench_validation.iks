@@ -1,0 +1,53 @@
+// A check of the validation log. Run it from the editor repo at startup with
+//   -Dikala.test.script=<this file> -Dikala.test.scriptArgs=<a scratch folder>
+//   -Dikala.test.exitAfterScript=true -Dikala.home=<another scratch folder>
+// where the scratch folder holds
+//   plugins/Check/data/blocks/odd.kvt                  {hardness:2, shine:3}
+//   plugins/Check/data/looks/block/broken.kvt          {model:"lotomation:block/cube_all",
+//                                                       texture:"check:block/nothing"}
+//   plugins/Check/data/worldgen/density/height.kvt     a copy of Lotomation's
+//   art/broken.ika                                     a few bytes that aren't a container
+// The scratch Home keeps its roots out of yours. It indexes Lotomation's content and the scratch
+// folder and logs what the log found: the unknown field, the texture that resolves to nothing and
+// the broken container. It lists the warnings alone, then searches for the broken look and opens
+// it as a click does, logging the field Details marks, and saves the window as validation.png.
+// Then it turns a height density node into a constant without its value, logs the error found in
+// the unsaved edit, sets the value, logs it gone, and discards the edits. Each step is logged as
+// "Script: ...".
+Object t = ui.test();
+converter.openWorkbench(".");
+await(t.frames(30));
+await(t.click("*//reset-layout"));
+await(t.frames(10));
+converter.index("add ../Lotomation/plugins/Lotomation/data");
+converter.index("add", args, "plugins/Check/data");
+converter.index("add", args, "art");
+converter.index("scan");
+await(t.frames(120));
+converter.validation("log found");
+await(t.clickItem("*", "Validation"));
+await(t.frames(5));
+
+converter.validation("filter false true");
+converter.validation("log warnings");
+converter.validation("filter true true broken.kvt");
+converter.validation("log searched");
+converter.validation("pick 0");
+await(t.frames(60));
+await(t.saveWindow(args, "validation.png"));
+
+converter.validation("filter true true height.kvt");
+converter.browser("search height");
+await(t.frames(10));
+converter.browser("select height.kvt");
+await(t.frames(5));
+converter.details("path density.args[1].args[2].type constant");
+await(t.frames(5));
+converter.validation("log edited");
+converter.details("path density.args[1].args[2].value 2");
+await(t.frames(5));
+converter.validation("log fixed");
+converter.edits("discard");
+await(t.frames(5));
+converter.validation("log discarded");
+converter.log("Validation checked");
