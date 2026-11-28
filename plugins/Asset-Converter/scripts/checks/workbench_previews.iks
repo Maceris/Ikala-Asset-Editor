@@ -10,6 +10,9 @@ converter.savePreviews(args, "before");
 await(t.frames(60));
 converter.log("Saved the first previews");
 
+// The panel shares its dock node, so bring it to the front first
+await(t.clickItem("*", "Previews"));
+await(t.frames(5));
 await(t.clickItem("*", "Turn"));
 await(t.frames(5));
 converter.savePreviews(args, "turned");
