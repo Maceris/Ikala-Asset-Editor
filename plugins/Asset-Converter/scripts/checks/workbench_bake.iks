@@ -1,0 +1,36 @@
+// A check of baking in the workbench: Bake ships the .ika, and a shared parameter file's users bake
+// again. Run it from the editor repo at startup with
+//   -Dikala.test.script=<this file> -Dikala.test.scriptArgs=<a scratch folder>
+//   -Dikala.test.exitAfterScript=true -Dikala.home=<another scratch folder>
+// where the scratch folder holds an empty plugins/Check/data and art/shared.texparams.yml with
+//   texture parameters: 1
+//   parameters:
+//     grain: {type: scalar, value: 0.2, max: 1}
+// The scratch Home keeps its roots out of yours. It saves the stone starter as
+// art/check_stone.texgraph.yml, baking into the Check content folder and reading the shared file,
+// bakes it (logging what was written and shipped), makes an instance with a texture of its own,
+// adds both folders as asset roots, and bakes the shared file's users: the graph and its instance,
+// found through the index. Each step is logged as "Script: ...".
+Object t = ui.test();
+converter.openWorkbench(".");
+await(t.frames(30));
+await(t.click("*//reset-layout"));
+await(t.frames(10));
+converter.graph("starter stone");
+converter.graph("setting data ../plugins/Check/data");
+converter.graph("setting maps .");
+converter.graph("setting texture block/check_stone");
+converter.graph("param shared shared.texparams.yml");
+converter.graphSave(args, "art/check_stone.texgraph.yml");
+converter.graphOpen(args, "art/check_stone.texgraph.yml");
+await(t.frames(10));
+converter.graph("bake");
+converter.graph("instance new check_variant.texinst.yml block/check_variant");
+await(t.frames(5));
+
+converter.index("add", args, "plugins/Check/data");
+converter.index("add", args, "art");
+converter.index("scan");
+await(t.frames(5));
+converter.graph("users", args, "art/shared.texparams.yml");
+converter.log("Bake checked");
