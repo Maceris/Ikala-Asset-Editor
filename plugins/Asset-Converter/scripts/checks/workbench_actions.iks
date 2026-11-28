@@ -1,0 +1,44 @@
+// A check of the Assets panel's tile menu. Run it from the editor repo at startup with
+//   -Dikala.test.script=<this file> -Dikala.test.scriptArgs=<a scratch folder>
+//   -Dikala.test.exitAfterScript=true -Dikala.home=<another scratch folder>
+// where the scratch folder holds
+//   plugins/Check/data/materials/rock.kvt        {}
+//   plugins/Check/data/textures/block/rock.ika   a copy of Lotomation's stone texture
+//   art/textures/block/rock.texgraph.yml         texture graph: 1 and texture: 'block/rock'
+// The scratch Home keeps its roots out of yours. It indexes Lotomation's content and the scratch
+// folders, right-clicks the texture's thumbnail and saves the window with its menu open as
+// actions.png, then picks Create look from texture there. Through the script commands it copies
+// the texture's name and makes a variant of the material and of the graph, logging each file
+// made, and last logs what the validation log finds: nothing. Each step is logged as "Script: ...".
+Object t = ui.test();
+converter.openWorkbench(".");
+await(t.frames(30));
+await(t.click("*//reset-layout"));
+await(t.frames(10));
+converter.index("add ../Lotomation/plugins/Lotomation/data");
+converter.index("add", args, "plugins/Check/data");
+converter.index("add", args, "art");
+converter.index("scan");
+await(t.frames(30));
+converter.browser("type texture");
+converter.browser("search rock");
+await(t.frames(30));
+converter.browser("list");
+await(t.mouseClickAt("*//asset-thumb0", "center", "right"));
+await(t.frames(10));
+await(t.saveWindow(args, "actions.png"));
+await(t.clickItem("*", "Create look from texture"));
+await(t.frames(10));
+converter.browser("type any");
+converter.browser("search");
+converter.index("scan");
+await(t.frames(10));
+converter.index("uses", args, "plugins/Check/data/looks/block/rock.kvt");
+
+converter.action("copyName", args, "plugins/Check/data/textures/block/rock.ika");
+converter.action("duplicate", args, "plugins/Check/data/materials/rock.kvt");
+converter.action("duplicate", args, "art/textures/block/rock.texgraph.yml");
+converter.index("scan");
+await(t.frames(120));
+converter.validation("log after");
+converter.log("Actions checked");
