@@ -1,0 +1,67 @@
+// The editor's half of the editor-to-game match: shows each test design and writes what it draws
+// (characters.saveFingerprint) and a frame of it, into the folder given as the argument. The game's
+// half, Lotomation's plugins/Factory-Client/scripts/checks/editor_match.iks, then adds each design
+// as a bot and compares. Run it at startup with
+//   -Dikala.home=<scratch folder> -Dikala.test.exitAfterScript=true
+//   -Dikala.test.script=plugins/Asset-Converter/scripts/checks/editor_match.iks
+//   -Dikala.test.scriptArgs=<folder for the fingerprints>
+// It needs the test and gen content folders in the Ikala-Characters config. The last line logged is
+// "Script: done".
+Object t = ui.test();
+// Where the fingerprints and frames go
+string folder = (string) args;
+await(t.frames(120));
+converter.openTool("characters/editor");
+await(characters.settle());
+characters.markers(false);
+characters.still(true);
+
+characters.showDesign("test:design/mannequin_male");
+await(characters.settle());
+await(t.frames(30));
+converter.log("fingerprint mannequin_male: " + characters.saveFingerprint(folder + "/mannequin_male.txt"));
+characters.frame(null, 0.2, 0.6);
+await(t.frames(30));
+await(t.saveFrame(folder + "/mannequin_male_editor.png"));
+
+characters.showDesign("test:design/mannequin_female");
+await(characters.settle());
+await(t.frames(30));
+converter.log("fingerprint mannequin_female: " + characters.saveFingerprint(folder + "/mannequin_female.txt"));
+characters.frame(null, 0.2, 0.6);
+await(t.frames(30));
+await(t.saveFrame(folder + "/mannequin_female_editor.png"));
+
+characters.showDesign("test:design/fighter");
+await(characters.settle());
+await(t.frames(30));
+converter.log("fingerprint fighter: " + characters.saveFingerprint(folder + "/fighter.txt"));
+characters.frame(null, 0.2, 0.6);
+await(t.frames(30));
+await(t.saveFrame(folder + "/fighter_editor.png"));
+
+characters.showDesign("test:design/caster");
+await(characters.settle());
+await(t.frames(30));
+converter.log("fingerprint caster: " + characters.saveFingerprint(folder + "/caster.txt"));
+characters.frame(null, 0.2, 0.6);
+await(t.frames(30));
+await(t.saveFrame(folder + "/caster_editor.png"));
+
+characters.showDesign("test:design/winged");
+await(characters.settle());
+await(t.frames(30));
+converter.log("fingerprint winged: " + characters.saveFingerprint(folder + "/winged.txt"));
+characters.frame(null, 0.2, 0.6);
+await(t.frames(30));
+await(t.saveFrame(folder + "/winged_editor.png"));
+
+characters.showDesign("test:design/caped");
+await(characters.settle());
+await(t.frames(30));
+converter.log("fingerprint caped: " + characters.saveFingerprint(folder + "/caped.txt"));
+characters.frame(null, 0.2, 0.6);
+await(t.frames(30));
+await(t.saveFrame(folder + "/caped_editor.png"));
+
+converter.log("done");
