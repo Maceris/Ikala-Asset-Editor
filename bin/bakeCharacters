@@ -1,0 +1,41 @@
+#!/bin/sh
+
+# Bake characters: for each glTF file in the given content folders, write the .ika file beside it
+# (x.glb gives x.ika) that games read, already on its rig. Files whose bake is current are left
+# alone; --force bakes them anyway. The folders are given as namespace=folder, like the editor's
+# content folders, and are loaded with the built-in definitions for their rigs and rig maps:
+#
+#     bin/bakeCharacters lotomation=../Lotomation/plugins/Lotomation/data/characters
+#
+# Paths are taken from where this is started, so remember them before moving to the install folder.
+
+HERE=$(pwd)
+cd "$(dirname "$0")/.." || exit 1
+ROOT=$(pwd)
+
+newest() {
+	ls $1 2>/dev/null | sort -V | tail -n 1
+}
+
+CORE=$(newest "Ikala-Core-*.jar")
+GRAPHICS=$(newest "plugins/Ikala-Graphics-*.jar")
+RANDOM_JAR=$(newest "plugins/Random-*.jar")
+CHARACTERS=$(newest "plugins/Ikala-Characters-*.jar")
+if [ -z "$CORE" ] || [ -z "$GRAPHICS" ] || [ -z "$RANDOM_JAR" ] || [ -z "$CHARACTERS" ]; then
+	echo "The editor isn't built here; run ./gradlew build first" >&2
+	exit 1
+fi
+
+# Java's class path separator is ; on Windows and : elsewhere
+case "$(uname -s)" in
+	CYGWIN* | MINGW* | MSYS*)
+		SEP=";"
+		# Windows Java reads C:/ paths, not the shell's /c/ ones
+		ROOT=$(cygpath -m "$ROOT")
+		;;
+	*) SEP=":" ;;
+esac
+
+cd "$HERE" || exit 1
+exec java -cp "$ROOT/$CORE$SEP$ROOT/$GRAPHICS$SEP$ROOT/$RANDOM_JAR$SEP$ROOT/$CHARACTERS$SEP$ROOT/libs/*" \
+	com.ikalagaming.characters.bake.CharacterBake "$@"
