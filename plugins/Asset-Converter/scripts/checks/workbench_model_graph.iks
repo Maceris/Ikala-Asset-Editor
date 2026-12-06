@@ -1,0 +1,46 @@
+// A check of the workbench's model graph panel. Run it from the editor repo at startup with
+//   -Dikala.test.script=<this file> -Dikala.test.scriptArgs=<a scratch folder>
+//   -Dikala.test.exitAfterScript=true
+// where the scratch folder holds bush.model.yml, a copy of Asset-Converter's berry bush example
+// recipe, and green.texgraph.yml, a texture graph whose Output's color is linked from an
+// input/color node color1. It opens the recipe as a graph and shows its last variant, picks the
+// texture graph for the leaf slot, then changes the texture graph's color in the Graph panel and
+// saves it, which must change the leaves without building the mesh again. It changes a node's
+// setting, undoes it, saves the model graph as bush.modelgraph.yml and opens that again. It saves
+// the 3D view as bush_green.png and bush_red.png in the scratch folder. Each step is logged as
+// "Script: ...".
+Object t = ui.test();
+converter.openWorkbench(".");
+await(t.frames(30));
+await(t.click("*//reset-layout"));
+await(t.frames(10));
+converter.modelGraphIn(args, "open bush.model.yml");
+await(t.frames(30));
+converter.modelGraph("log");
+converter.modelGraph("variant 3");
+await(t.frames(30));
+converter.modelGraph("log");
+converter.modelGraph("look leaf green.texgraph.yml");
+await(t.frames(150));
+converter.modelGraph("log");
+converter.captureScene(args, "bush_green.png");
+await(t.frames(30));
+converter.graphOpen(args, "green.texgraph.yml");
+await(t.frames(10));
+converter.graph("set color1 color #a03030");
+converter.graphSave(args, "green.texgraph.yml");
+await(t.frames(150));
+converter.modelGraph("log");
+converter.captureScene(args, "bush_red.png");
+await(t.frames(30));
+converter.modelGraph("set output1 parameters top: 6");
+await(t.frames(10));
+converter.modelGraph("log");
+converter.modelGraph("undo");
+await(t.frames(10));
+converter.modelGraph("log");
+converter.modelGraphIn(args, "save bush.modelgraph.yml");
+await(t.frames(10));
+converter.modelGraphIn(args, "open bush.modelgraph.yml");
+await(t.frames(30));
+converter.modelGraph("log");
