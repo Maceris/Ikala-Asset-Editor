@@ -1,0 +1,38 @@
+#!/bin/sh
+
+# Build block meshes from model recipes, without opening the editor: every recipe (*.model.yml)
+# under <recipes> makes one .ika per variant at the same place under <shipped>. Files whose mesh
+# wouldn't change are left alone. --check writes nothing and lists meshes that are missing or out
+# of date, failing if there are any. Names after the folders build only those recipes. Paths are
+# taken from where this is started; for Lotomation, from beside it:
+#   bin/buildModels ../Lotomation/art/models/block ../Lotomation/plugins/Lotomation/data/models/block
+
+HERE=$(pwd)
+cd "$(dirname "$0")/.." || exit 1
+ROOT=$(pwd)
+
+newest() {
+	ls $1 2>/dev/null | sort -V | tail -n 1
+}
+
+CORE=$(newest "Ikala-Core-*.jar")
+GRAPHICS=$(newest "plugins/Ikala-Graphics-*.jar")
+CONVERTER=$(newest "plugins/Asset-Converter-*.jar")
+if [ -z "$CORE" ] || [ -z "$GRAPHICS" ] || [ -z "$CONVERTER" ]; then
+	echo "The editor isn't built here; run ./gradlew build first" >&2
+	exit 1
+fi
+
+# Java's class path separator is ; on Windows and : elsewhere
+case "$(uname -s)" in
+	CYGWIN* | MINGW* | MSYS*)
+		SEP=";"
+		# Windows Java reads C:/ paths, not the shell's /c/ ones
+		ROOT=$(cygpath -m "$ROOT")
+		;;
+	*) SEP=":" ;;
+esac
+
+cd "$HERE" || exit 1
+exec java -Djava.awt.headless=true -cp "$ROOT/$CORE$SEP$ROOT/$GRAPHICS$SEP$ROOT/$CONVERTER$SEP$ROOT/libs/*" \
+	com.ikalagaming.converter.modelgraph.BuildModels "$@"
