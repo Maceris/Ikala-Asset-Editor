@@ -1,0 +1,54 @@
+// Measures what characters cost: crowds of 25, 100 and 200 dressed characters in front of the
+// camera, most walking in place out of step and the rest idle, a third near, a third in the middle
+// distance and a third far off (see Ikala-Characters' CharacterCrowd), logging each crowd's
+// triangles, pose thread time, skinned draws and frame timings, and saving a frame of each. Run it
+// at startup with
+//   -Dikala.home=<scratch folder> -Dikala.test.exitAfterScript=true
+//   -Dikala.vulkan.validation=false
+//   -Dikala.test.script=plugins/Asset-Converter/scripts/checks/crowd.iks
+// It needs the test content folder in the Ikala-Characters config. Each report is logged after
+// "crowd report"; the last line logged is "done".
+Object t = ui.test();
+await(t.frames(120));
+converter.openTool("characters/editor");
+await(characters.settle());
+characters.markers(false);
+// Looking down a little, so the near characters don't stand in front of the far ones
+characters.frame(null, 0.3, 0);
+await(t.frames(30));
+// Four looks, dressed in generated parts: armor, a robe, coveralls with a cape, and a shirt and
+// jeans with wings
+string boots = "+gen:part/foot/fur_lined_boots_l+gen:part/foot/fur_lined_boots_r";
+string armor = "test:design/fighter+gen:part/shirt/linen_shirt+gen:part/jacket/steel_breastplate"
+        + "+gen:part/pants/plate_leggings+gen:part/helmet/great_helm"
+        + "+gen:part/hand/steel_gauntlet_l+gen:part/hand/steel_gauntlet_r" + boots;
+string robe = "test:design/caster+gen:part/shirt/mage_robe" + boots;
+string coveralls = "test:design/caped+gen:part/shirt/work_coveralls" + boots;
+string casual = "test:design/winged+gen:part/shirt/chainmail_shirt+gen:part/pants/blue_jeans" + boots;
+string designs = armor + "," + robe + "," + coveralls + "," + casual;
+
+// The editor's own character alone, to measure the crowds against
+await(t.frames(300));
+converter.log("crowd report 0");
+converter.log(characters.crowdReport());
+
+characters.crowd(designs, 25);
+await(t.frames(300));
+converter.log("crowd report 25");
+converter.log(characters.crowdReport());
+await(t.saveFrame("build/checks/crowd/crowd_25.png"));
+
+characters.crowd(designs, 100);
+await(t.frames(300));
+converter.log("crowd report 100");
+converter.log(characters.crowdReport());
+await(t.saveFrame("build/checks/crowd/crowd_100.png"));
+
+characters.crowd(designs, 200);
+await(t.frames(300));
+converter.log("crowd report 200");
+converter.log(characters.crowdReport());
+await(t.saveFrame("build/checks/crowd/crowd_200.png"));
+
+characters.crowd(designs, 0);
+converter.log("done");
