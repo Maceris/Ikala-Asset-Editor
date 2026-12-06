@@ -5,7 +5,7 @@
 // recipe, and green.texgraph.yml, a texture graph whose Output's color is linked from an
 // input/color node color1. It opens the recipe as a graph and shows its last variant, then adds a
 // node and deletes it, which must leave the graph panel in front and build no mesh. It picks the
-// texture graph for the leaf slot, then changes the texture graph's color in the Graph panel and
+// texture graph for the leaf slot, then changes the texture graph's color in the Texture Graph panel and
 // saves it, which must change the leaves without building the mesh again. It changes a node's
 // setting, undoes it, saves the model graph as bush.modelgraph.yml and opens that again. It brings
 // the 3D view forward with the panel's 3D View and saves it as bush_green.png and bush_red.png in

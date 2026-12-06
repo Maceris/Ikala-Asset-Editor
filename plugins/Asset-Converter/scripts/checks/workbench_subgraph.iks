@@ -19,7 +19,7 @@ converter.graphOpen(args, "sub_check.texgraph.yml");
 await(t.frames(10));
 converter.graph("bake");
 // The bake shows its texture in the Viewer, in front of the graph
-await(t.clickItem("*", "Graph"));
+await(t.clickItem("*", "Texture Graph"));
 
 // The speckle nodes as a subgraph: the maps come out as they were
 converter.graph("subgraph make speckle.texgraph.yml white1 gradient_map1 white2 threshold1 blend1");
@@ -28,7 +28,7 @@ converter.graph("log");
 converter.graph("describe speckle1");
 converter.graph("bake");
 // The bake shows its texture in the Viewer, in front of the graph
-await(t.clickItem("*", "Graph"));
+await(t.clickItem("*", "Texture Graph"));
 converter.graphSave(args, "sub_check.texgraph.yml");
 await(t.frames(30));
 converter.graph("measure speckle1");

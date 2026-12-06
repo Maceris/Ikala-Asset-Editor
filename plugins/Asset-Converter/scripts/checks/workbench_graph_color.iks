@@ -1,0 +1,32 @@
+// A check of the texture graph panel's color picker. Run it from the editor repo at startup with
+//   -Dikala.test.script=<this file> -Dikala.test.exitAfterScript=true
+// It makes a new graph with a Color node, selects it, opens the picker from the swatch beside its
+// color and drags across the picker's square. The color must change as the drag goes, and the
+// whole drag must be one edit: one undo puts back #808080 and one redo brings the dragged color
+// back. Each step is logged as "Script: ...".
+Object t = ui.test();
+converter.openWorkbench(".");
+await(t.frames(30));
+await(t.click("*//reset-layout"));
+await(t.frames(10));
+await(t.clickItem("*", "Texture Graph"));
+converter.graph("new");
+converter.graph("add input/color 0 0");
+converter.graph("select color1");
+await(t.frames(10));
+converter.graph("value color1 color");
+converter.edits("log before");
+await(t.clickItem("*", "##pick-color1/color"));
+await(t.dragItem("*", "sv", 0.1, 0.1, 0.9, 0.9));
+await(t.frames(10));
+converter.graph("value color1 color");
+converter.edits("log dragged");
+await(t.key("escape"));
+await(t.frames(5));
+converter.edits("undo");
+await(t.frames(5));
+converter.graph("value color1 color");
+converter.edits("redo");
+await(t.frames(5));
+converter.graph("value color1 color");
+converter.edits("log done");

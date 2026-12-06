@@ -35,7 +35,7 @@ converter.graph("param set tint #3050a0");
 converter.graphSave(args, "blue.texinst.yml");
 converter.graph("bake");
 // The bake shows its texture in the Viewer, in front of the graph
-await(t.clickItem("*", "Graph"));
+await(t.clickItem("*", "Texture Graph"));
 converter.graph("instance show red.texinst.yml");
 converter.graph("instance show blue.texinst.yml");
 
