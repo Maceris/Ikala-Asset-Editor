@@ -3,7 +3,8 @@
 # Build a game's textures from their sources, without opening the editor: every texture graph
 # (*.texgraph.yml) under <sources> bakes its PNG maps, then every texture's PNG maps there, baked
 # or painted, become one .ika under <shipped>. --uses <shared parameter file> bakes only the graphs
-# that read it. Files whose pixels wouldn't change are left alone. Paths are taken from where this
+# that read it. --report prints each texture's average linear color and warns when a graph's
+# albedo target is missed. Files whose pixels wouldn't change are left alone. Paths are taken from where this
 # is started; for Lotomation, from beside it:
 #   bin/buildTextures ../Lotomation/art/textures ../Lotomation/plugins/Lotomation/data/textures
 
