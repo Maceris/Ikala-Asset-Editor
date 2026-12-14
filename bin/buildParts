@@ -1,0 +1,37 @@
+#!/bin/sh
+
+# Build character parts from geometry graphs, without opening the editor: each model graph
+# (*.modelgraph.yml) ending in a part output writes <name>.glb beside it, for partgen to fit as a
+# hand-made part. Files a graph names are relative to the graph. Paths are taken from where this
+# is started:
+#   bin/buildParts ../Ikala-Plugins/Ikala-Characters/tools/partgen/hand/talon_leg.modelgraph.yml
+
+HERE=$(pwd)
+cd "$(dirname "$0")/.." || exit 1
+ROOT=$(pwd)
+
+newest() {
+	ls $1 2>/dev/null | sort -V | tail -n 1
+}
+
+CORE=$(newest "Ikala-Core-*.jar")
+GRAPHICS=$(newest "plugins/Ikala-Graphics-*.jar")
+CONVERTER=$(newest "plugins/Asset-Converter-*.jar")
+if [ -z "$CORE" ] || [ -z "$GRAPHICS" ] || [ -z "$CONVERTER" ]; then
+	echo "The editor isn't built here; run ./gradlew build first" >&2
+	exit 1
+fi
+
+# Java's class path separator is ; on Windows and : elsewhere
+case "$(uname -s)" in
+	CYGWIN* | MINGW* | MSYS*)
+		SEP=";"
+		# Windows Java reads C:/ paths, not the shell's /c/ ones
+		ROOT=$(cygpath -m "$ROOT")
+		;;
+	*) SEP=":" ;;
+esac
+
+cd "$HERE" || exit 1
+exec java -Djava.awt.headless=true -cp "$ROOT/$CORE$SEP$ROOT/$GRAPHICS$SEP$ROOT/$CONVERTER$SEP$ROOT/libs/*" \
+	com.ikalagaming.converter.modelgraph.BuildParts "$@"
