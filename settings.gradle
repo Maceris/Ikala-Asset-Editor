@@ -11,6 +11,10 @@ include ':Random'
 project(':Random').projectDir = new File(pluginFolder + '/Random')
 include ':EntityComponentSystem'
 project(':EntityComponentSystem').projectDir = new File(pluginFolder + '/EntityComponentSystem')
+include ':Ikala-Audio'
+project(':Ikala-Audio').projectDir = new File(pluginFolder + '/Ikala-Audio')
+include ':Ikala-Music'
+project(':Ikala-Music').projectDir = new File(pluginFolder + '/Ikala-Music')
 include ':Ikala-Characters'
 project(':Ikala-Characters').projectDir = new File(pluginFolder + '/Ikala-Characters')
 include ':Factory-Core'
