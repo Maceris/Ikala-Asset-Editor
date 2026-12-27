@@ -17,6 +17,8 @@ include ':Ikala-Music'
 project(':Ikala-Music').projectDir = new File(pluginFolder + '/Ikala-Music')
 include ':Ikala-Characters'
 project(':Ikala-Characters').projectDir = new File(pluginFolder + '/Ikala-Characters')
+include ':Ikala-Content'
+project(':Ikala-Content').projectDir = new File(pluginFolder + '/Ikala-Content')
 include ':Factory-Core'
 project(':Factory-Core').projectDir = new File(pluginFolder + '/Factory-Core')
 include ':Factory-Client'
