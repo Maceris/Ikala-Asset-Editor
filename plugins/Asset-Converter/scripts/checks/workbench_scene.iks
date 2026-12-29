@@ -5,9 +5,10 @@
 // each lighting preset and in each view mode, supersampled, and with its overlays, opens the cube
 // and captures that, then opens the particle stage and
 // captures it twice, a second apart. Then it places the grass tuft model in Placed model, and
-// puts the grass graph's maps on its model, capturing its Height mode and the lit view. Last it
-// pins the sphere under Noon as a live B, lights A by Sunset, turns the camera, and saves the
-// window as live-ab.png: B keeps Noon at the new angle. Each step is logged as "Script: ...".
+// puts the grass graph's maps on its model, capturing its Height mode and the lit view, and
+// closes it in its Height mode. Last it pins the sphere under Noon as a live B, lights A by
+// Sunset, turns the camera, and saves the window as live-ab.png: B keeps Noon at the new angle.
+// Each step is logged as "Script: ...".
 Object t = ui.test();
 converter.openWorkbench("preview:sphere");
 await(t.frames(60));
@@ -129,6 +130,11 @@ converter.showScene("Lit");
 await(t.frames(30));
 converter.captureScene(args, "graph-lit.png");
 await(t.frames(40));
+// The sphere opens in the map mode the last scene was closed in
+converter.showScene("Height");
+await(t.frames(10));
+await(t.clickItem("*", "Close scene"));
+await(t.frames(10));
 converter.openWorkbench("preview:sphere");
 await(t.frames(60));
 converter.lightScene("Noon");
